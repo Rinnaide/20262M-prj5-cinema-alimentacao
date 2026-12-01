@@ -1,0 +1,118 @@
+// 1. Define a fonte de dados (datasource) para o MySQL, lendo a URL do banco
+//    a partir de uma variável de ambiente, conforme as boas práticas.
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 2. Configura o gerador do Prisma Client, que criará o cliente de banco de dados
+//    tipado com base neste schema.
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==============================================================================
+//                                  MODELOS
+// ==============================================================================
+
+// Categoria do produto (ex: Bebida, Pipoca, Doce).
+model ProdutoTipo {
+  id        Int      @id @default(autoincrement()) @map("produto_tipo_id") @db.UnsignedTinyInt
+  nome      String   @unique @map("produto_tipo_nome") @db.VarChar(100)
+  status    Int      @default(1) @map("produto_tipo_status")
+  createdAt DateTime @default(now()) @map("produto_tipo_created_at")
+  updatedAt DateTime @updatedAt @map("produto_tipo_updated_at")
+
+  // Relacionamento: Um tipo de produto pode ter vários produtos.
+  produtos Produto[]
+
+  @@map("produto_tipo")
+}
+
+// Produto individual que pode ser vendido.
+model Produto {
+  id          Int      @id @default(autoincrement()) @map("produto_id") @db.UnsignedInt
+  produtoTipoId Int    @map("produto_tipo_id") @db.UnsignedTinyInt
+  nome        String   @map("produto_nome") @db.VarChar(150)
+  descricao   String?  @db.Text @map("produto_descricao")
+  preco       Decimal  @db.Decimal(10, 2) @map("produto_preco")
+  status      Int      @default(1) @map("produto_status")
+  createdAt   DateTime @default(now()) @map("produto_created_at")
+  updatedAt   DateTime @updatedAt @map("produto_updated_at")
+
+  // Relacionamentos
+  produtoTipo   ProdutoTipo    @relation(fields: [produtoTipoId], references: [id])
+  combos        ComboProduto[]
+  detalhesPedido DetalhePedido[]
+
+  @@map("produto")
+}
+
+// Combo que agrupa um ou mais produtos.
+model Combo {
+  id        Int      @id @default(autoincrement()) @map("combo_id") @db.UnsignedInt
+  nome      String   @map("combo_nome") @db.VarChar(150)
+  descricao String?  @db.Text @map("combo_descricao")
+  preco     Decimal  @db.Decimal(10, 2) @map("combo_preco")
+  status    Int      @default(1) @map("combo_status")
+  createdAt DateTime @default(now()) @map("combo_created_at")
+  updatedAt DateTime @updatedAt @map("combo_updated_at")
+
+  // Relacionamentos
+  produtos      ComboProduto[]
+  detalhesPedido DetalhePedido[]
+
+  @@map("combo")
+}
+
+// Tabela de junção para o relacionamento N:N entre Combo e Produto.
+model ComboProduto {
+  comboId    Int @map("combo_id") @db.UnsignedInt
+  produtoId  Int @map("produto_id") @db.UnsignedInt
+  quantidade Int @default(1) @map("combo_produto_quantidade") @db.UnsignedSmallInt
+  status     Int @default(1) @map("combo_produto_status")
+
+  // Relacionamentos
+  combo   Combo   @relation(fields: [comboId], references: [id])
+  produto Produto @relation(fields: [produtoId], references: [id])
+
+  @@id([comboId, produtoId])
+  @@map("combo_produto")
+}
+
+// Pedido principal feito pelo cliente.
+model Pedido {
+  id         Int      @id @default(autoincrement()) @map("pedido_id") @db.UnsignedInt
+  sessaoId   Int?     @map("sessao_id") @db.UnsignedInt
+  reservaId  Int?     @map("reserv-id") @db.UnsignedInt
+  precoId    Int?     @map("preco_id") @db.UnsignedInt
+  valorTotal Decimal  @map("pedido_valor_total") @db.Decimal(10, 2)
+
+  // PENDÊNCIA 2: Confirmar os valores e significados dos status do pedido.
+  status    Int      @map("pedido_status")
+  createdAt DateTime @default(now()) @map("pedido_created_at")
+  updatedAt DateTime @updatedAt @map("pedido_updated_at")
+
+  // Relacionamento: Um pedido tem vários itens (detalhes).
+  detalhesPedido DetalhePedido[]
+
+  @@index([status])
+  @@map("pedido")
+}
+
+// Item individual de um pedido (pode ser um produto ou um combo).
+model DetalhePedido {
+  id         Int @id @default(autoincrement()) @map("detalhe_pedido_id") @db.UnsignedInt
+  pedidoId   Int @map("pedido_id") @db.UnsignedInt
+  produtoId  Int @map("produto_id") @db.UnsignedInt
+  comboId    Int? @map("combo_id") @db.UnsignedInt
+  status     Int @default(1) @map("detalhe_pedido_status")
+  quantidade Int @default(1) @map("detalhe_pedido_quantidade") @db.UnsignedSmallInt
+
+  // Relacionamentos
+  pedido  Pedido  @relation(fields: [pedidoId], references: [id])
+  produto Produto @relation(fields: [produtoId], references: [id])
+  combo   Combo?  @relation(fields: [comboId], references: [id])
+
+  @@map("detalhe_pedido")
+}

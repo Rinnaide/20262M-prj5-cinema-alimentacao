@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  microservico-alimentacao:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: microservico-alimentacao:latest
+    container_name: microservico-alimentacao
+    ports:
+      - "7513:7513"
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - cinema-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - cinema-network
+
+networks:
+  cinema-network:
+    driver: bridge
