@@ -1,5 +1,5 @@
 # Estágio 1: Build da aplicação
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /usr/src/app
 
@@ -7,7 +7,7 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 
 # Instala as dependências
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Copia todo o código da aplicação
 COPY . .
@@ -19,7 +19,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Estágio 2: Criação da imagem final de produção
-FROM node:18-alpine
+FROM node:20-alpine
 
 WORKDIR /usr/src/app
 
@@ -32,6 +32,10 @@ COPY --from=builder /usr/src/app/prisma ./prisma
 
 # Expõe a porta definida pela variável de ambiente PORT
 EXPOSE ${PORT}
+
+# Health check para verificar se a aplicação está respondendo
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost:${PORT}/health || exit 1
 
 # Comando para iniciar a aplicação
 CMD [ "node", "dist/main.js" ]
