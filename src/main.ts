@@ -13,7 +13,7 @@ async function bootstrap(): Promise<void> {
     );
     const config = app.get(ConfigService);
     app.setGlobalPrefix('/alimentacao');
-    const porta = config.get<number>('PORT', 7513);
+    const porta = 7513;
     await app.listen(porta);
     Logger.log(`API no ar em http://localhost:${porta}`, 'Bootstrap');
 }
