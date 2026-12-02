@@ -10,12 +10,12 @@ import {
   HttpCode,
   HttpStatus,
   Query,
-  DefaultValuePipe,
 } from '@nestjs/common';
 import { ComboService } from './combo.service';
 import { CreateComboDto } from './dto/create-combo.dto';
 import { UpdateComboDto } from './dto/update-combo.dto';
 import { AddProdutoComboDto } from './dto/add-produto-combo.dto';
+import { OptionalIntPipe } from '../common/pipes/optional-int.pipe';
 
 @Controller('combo')
 export class ComboController {
@@ -30,7 +30,7 @@ export class ComboController {
 
   @Get()
   findAll(
-    @Query('status', new ParseIntPipe({ optional: true })) status?: number,
+    @Query('status', OptionalIntPipe) status?: number,
   ) {
     return this.comboService.findAll(status);
   }

@@ -10,11 +10,11 @@ import {
   HttpCode,
   HttpStatus,
   Query,
-  DefaultValuePipe,
 } from '@nestjs/common';
 import { ProdutoService } from './produto.service';
 import { CreateProdutoDto } from './dto/create-produto.dto';
 import { UpdateProdutoDto } from './dto/update-produto.dto';
+import { OptionalIntPipe } from '../common/pipes/optional-int.pipe';
 
 @Controller('produto')
 export class ProdutoController {
@@ -27,10 +27,9 @@ export class ProdutoController {
 
   @Get()
   findAll(
-    @Query('produtoTipoId', new ParseIntPipe({ optional: true }))
+    @Query('produtoTipoId', OptionalIntPipe)
     produtoTipoId?: number,
-    // Filtro opcional por status
-    @Query('status', new ParseIntPipe({ optional: true }))
+    @Query('status', OptionalIntPipe)
     status?: number,
   ) {
     return this.produtoService.findAll(produtoTipoId, status);
