@@ -30,8 +30,7 @@ export class ComboController {
 
   @Get()
   findAll(
-    @Query('status', new DefaultValuePipe(undefined), ParseIntPipe)
-    status?: number,
+    @Query('status', new ParseIntPipe({ optional: true })) status?: number,
   ) {
     return this.comboService.findAll(status);
   }
