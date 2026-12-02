@@ -90,37 +90,27 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-                    echo "Verificando container..."
-                    sleep 10
+                    echo "Verificando container... (aguardando 60s)"
+                    sleep 5 # Pequena pausa para o container estabilizar
 
-                    RUNNING=$(docker inspect \
-                        --format '{{.State.Running}}' \
-                        "$APP_NAME")
+                    # Loop para aguardar o status "healthy"
+                    for i in $(seq 1 12); do
+                        HEALTH_STATUS=$(docker inspect --format '{{.State.Health.Status}}' "$APP_NAME")
+                        echo "Status atual: $HEALTH_STATUS"
+                        if [ "$HEALTH_STATUS" = "healthy" ]; then
+                            echo "Container está saudável."
+                            break
+                        fi
+                        if [ "$i" -eq 12 ]; then
+                            echo "ERRO: Timeout. Container não ficou saudável a tempo."
+                            docker compose logs --tail=50 "$APP_NAME" || true
+                            exit 1
+                        fi
+                        sleep 5
+                    done
 
-                    if [ "$RUNNING" != "true" ]; then
-                        echo "ERRO: Container não está rodando."
-                        docker compose logs --tail=50 \
-                            "$APP_NAME" || true
-                        exit 1
-                    fi
-
-                    echo "Container em execução."
+                    echo "Container em execução e saudável."
                     docker compose ps
-
-                    docker exec "$APP_NAME" node -e '
-                        fetch("http://127.0.0.1:7513/health")
-                          .then((response) => {
-                            console.log(`API health HTTP ${response.status}`);
-                            if (!response.ok) process.exit(1);
-                          })
-                          .catch((error) => {
-                            console.error(error);
-                            process.exit(1);
-                          });
-                    '
-
-                    echo "Versão do Node.js no container:"
-                    docker exec "$APP_NAME" node -v
                 '''
             }
         }

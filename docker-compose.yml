@@ -15,7 +15,7 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--spider", "http://localhost:7513/alimentacao/health"]
+      test: ["CMD", "wget", "--spider", "http://localhost:7513/health"]
       interval: 5s
       timeout: 3s
       retries: 10
