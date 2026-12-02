@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 
-@Controller('alimentacao/categoria')
+@Controller('categorias')
 export class CategoriaController {
   @Get()
   findAll() {
