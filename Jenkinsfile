@@ -29,7 +29,7 @@ pipeline {
             steps {
                 withCredentials([
                     string(
-                        credentialsId: 'tokenpedro',
+                        credentialsId: 'tokenpedrocinema',
                         variable: 'INFISICAL_TOKEN'
                     )
                 ]) {
