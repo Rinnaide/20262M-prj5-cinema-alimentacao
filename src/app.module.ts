@@ -8,6 +8,7 @@ import { ProdutoTipoModule } from './produto-tipo/produto-tipo.module';
 import { ProdutoModule } from './produto/produto.module';
 import { ComboModule } from './combo/combo.module';
 import { PedidoModule } from './pedido/pedido.module';
+import { CategoriaModule } from './categoria/categoria.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PedidoModule } from './pedido/pedido.module';
     ProdutoModule,
     ComboModule,
     PedidoModule,
+    CategoriaModule,
   ],
 })
 export class AppModule {}
