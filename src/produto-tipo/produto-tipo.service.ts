@@ -3,29 +3,18 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateProdutoTipoDto } from './dto/create-produto-tipo.dto';
 import { UpdateProdutoTipoDto } from './dto/update-produto-tipo.dto';
 import { Prisma } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 @Injectable()
 export class ProdutoTipoService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createProdutoTipoDto: CreateProdutoTipoDto) {
-    try {
-      return await this.prisma.produtoTipo.create({
-        data: {
-          nome: createProdutoTipoDto.nome,
-        },
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002' // Código para violação de constraint única
-      ) {
-        throw new ConflictException(
-          `Já existe um tipo de produto com o nome '${createProdutoTipoDto.nome}'.`,
-        );
-      }
-      throw error;
-    }
+    return await this.prisma.produtoTipo.create({
+      data: {
+        nome: createProdutoTipoDto.nome,
+      },
+    });
   }
 
   findAll() {
@@ -49,22 +38,10 @@ export class ProdutoTipoService {
 
   async update(id: number, updateProdutoTipoDto: UpdateProdutoTipoDto) {
     await this.findOne(id); // Garante que o registro existe antes de tentar atualizar
-    try {
-      return await this.prisma.produtoTipo.update({
-        where: { id },
-        data: updateProdutoTipoDto,
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          `Já existe um tipo de produto com o nome '${updateProdutoTipoDto.nome}'.`,
-        );
-      }
-      throw error;
-    }
+    return await this.prisma.produtoTipo.update({
+      where: { id },
+      data: updateProdutoTipoDto,
+    });
   }
 
   async remove(id: number) {

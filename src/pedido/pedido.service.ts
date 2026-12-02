@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreatePedidoDto } from './dto/create-pedido.dto';
 import { UpdatePedidoDto } from './dto/update-pedido.dto';
 import { Prisma } from '@prisma/client';
+import { Decimal } from 'decimal.js';
 
 // Enum para os status do pedido, para melhor legibilidade
 export enum PedidoStatus {
@@ -25,7 +26,7 @@ export class PedidoService {
     // via mensageria ou chamada HTTP, conforme a estratégia a ser definida.
 
     return this.prisma.$transaction(async (tx) => {
-      let valorTotal = new Prisma.Decimal(0);
+      let valorTotal = new Decimal(0);
 
       // 1. Valida os itens e calcula o valor total
       for (const item of itens) {

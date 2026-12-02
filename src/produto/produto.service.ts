@@ -19,12 +19,16 @@ export class ProdutoService {
   }
 
   findAll(produtoTipoId?: number, status?: number) {
+    const where: any = {};
+    if (produtoTipoId) {
+      where.produtoTipoId = produtoTipoId;
+    }
+    if (status) {
+      where.status = status;
+    }
+
     return this.prisma.produto.findMany({
-      where: {
-        // Adiciona os filtros apenas se eles forem fornecidos
-        produtoTipoId: produtoTipoId,
-        status: status,
-      },
+      where,
       include: {
         // Inclui os dados do tipo de produto no resultado
         produtoTipo: true,

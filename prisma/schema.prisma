@@ -15,6 +15,16 @@ generator client {
 //                                  MODELOS
 // ==============================================================================
 
+model Categoria {
+  id        Int      @id @default(autoincrement()) @map("categori-id")
+  nome      String   @unique @map("categori-nome")
+  status    Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categoria")
+}
+
 // Categoria do produto (ex: Bebida, Pipoca, Doce).
 model ProdutoTipo {
   id        Int      @id @default(autoincrement()) @map("produto_tipo_id") @db.UnsignedTinyInt
@@ -35,7 +45,7 @@ model Produto {
   produtoTipoId Int    @map("produto_tipo_id") @db.UnsignedTinyInt
   nome        String   @map("produto_nome") @db.VarChar(150)
   descricao   String?  @db.Text @map("produto_descricao")
-  preco       Decimal  @db.Decimal(10, 2) @map("produto_preco")
+  preco       Decimal  @db.Decimal(10, 2)
   status      Int      @default(1) @map("produto_status")
   createdAt   DateTime @default(now()) @map("produto_created_at")
   updatedAt   DateTime @updatedAt @map("produto_updated_at")

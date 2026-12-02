@@ -27,11 +27,10 @@ export class ProdutoController {
 
   @Get()
   findAll(
-    // Filtro opcional por tipo de produto
-    @Query('produtoTipoId', new DefaultValuePipe(undefined), ParseIntPipe)
+    @Query('produtoTipoId', new ParseIntPipe({ optional: true }))
     produtoTipoId?: number,
     // Filtro opcional por status
-    @Query('status', new DefaultValuePipe(undefined), ParseIntPipe)
+    @Query('status', new ParseIntPipe({ optional: true }))
     status?: number,
   ) {
     return this.produtoService.findAll(produtoTipoId, status);
